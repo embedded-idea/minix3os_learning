@@ -1602,8 +1602,8 @@ rebuildmake()
 	if ${do_rebuildmake}; then
 		statusmsg "Bootstrapping ${toolprefix}make"
 		${runcmd} cd "${tmpdir}"
-		${runcmd} env CC="${HOST_CC-cc}" CPPFLAGS="${HOST_CPPFLAGS}" \
-			CFLAGS="${HOST_CFLAGS--O}" LDFLAGS="${HOST_LDFLAGS}" \
+		${runcmd} env CC="${HOST_CC-cc}" CPPFLAGS="${HOST_CPPFLAGS} -fcommon -Wall -Wno-unused-function" \
+			CFLAGS="${HOST_CFLAGS--O} -fcommon" LDFLAGS="${HOST_LDFLAGS}" \
 			${HOST_SH} "${TOP}/tools/make/configure" ||
 		    ( cp ${tmpdir}/config.log ${tmpdir}-config.log
 		      bomb "Configure of ${toolprefix}make failed, see ${tmpdir}-config.log for details" )
@@ -2202,11 +2202,13 @@ main()
 			statusmsg2 "BUILDINFO:"  "${line}"
 		done
 	fi
-
+	echo "MIN12"
 	rebuildmake
+	echo "MIN13"
 	validatemakeparams
+	echo "MIN14"
 	createmakewrapper
-
+	echo "MIN15"
 	# Perform the operations.
 	#
 	for op in ${operations}; do

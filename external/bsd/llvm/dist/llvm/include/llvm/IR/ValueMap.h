@@ -101,7 +101,8 @@ public:
 
   ~ValueMap() {}
 
-  bool hasMD() const { return MDMap; }
+  //bool hasMD() const { return MDMap; }
+  bool hasMD() const { return MDMap!= nullptr; }//min modify 
   MDMapT &MD() {
     if (!MDMap)
       MDMap.reset(new MDMapT);

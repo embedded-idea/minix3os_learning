@@ -35,6 +35,7 @@ fi
 echo "Building work directory..."
 build_workdir "$SETS"
 
+
 echo "Adding extra files..."
 workdir_add_hdd_files
 
