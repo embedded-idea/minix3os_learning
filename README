@@ -1,0 +1,118 @@
+NOTE1:
+download source code
+git clone git@github.com:embedded-idea/minix3os_learning.git
+
+direct run command
+./releasetools/x86_hdimage.sh
+
+***of course you will hit error
+/home/mzhang/home_work/tmp/minix3os_learning/tools/binutils/../../external/gpl3/binutils/dist/gold/errors.h:87:50: error: 'string' in namespace 'std' does not name a type
+   87 |   undefined_symbol(const Symbol* sym, const std::string& location);
+
+add "#include <string>" into external/gpl3/binutils/dist/gold/errors.h
+
+run it agian
+./releasetools/x86_hdimage.sh
+
+you will get the image file 
+
+../obj.i386 will have so many interesting files, you can check them out
+
+pretty much the flow is like this:
+./releasetools/x86_hdimage.sh
+   ↓
+build.sh (start build)
+   ↓
+nbmake (engine)
+   ↓
+share/mk/*.mk (build brain)
+
+
+
+
+
+
+
+
+NOTE2:
+arm related 
+./releasetools/arm_hdimage.sh
+you will hit error like this:
+
+1)/home/mzhang/home_work/tmp/minix3os_learning/tools/binutils/../../external/gpl3/binutils/dist/gold/errors.h:87:50: error: 'string' in namespace 'std' does not name a type
+   87 |   undefined_symbol(const Symbol* sym, const std::string& location);
+
+add "#include <string>" into external/gpl3/binutils/dist/gold/errors.h
+
+2)gcc error like this:
+change bool x_spill_indirect_levels; to int x_spill_indirect_levels;//min modify
+
+please do this manually:
+sudo apt-get install qemu-system-arm
+
+
+
+
+
+NOTE3:
+fdisk -l minix_arm_sd.img
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ fdisk -l minix_arm_sd.img
+Disk minix_arm_sd.img: 2 GiB, 2147483648 bytes, 4194304 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0x00000000
+
+Device            Boot   Start     End Sectors  Size Id Type
+minix_arm_sd.img1 *       2048   22527   20480   10M  c W95 FAT32 (LBA)
+minix_arm_sd.img2        22528  153599  131072   64M 81 Minix / old Linux
+minix_arm_sd.img3       153600 3823615 3670016  1.8G 81 Minix / old Linux
+minix_arm_sd.img4      3823616 4085759  262144  128M 81 Minix / old Linux
+
+mkdir mountpoint 
+sudo mount -o loop,offset=1048576 minix_arm_sd.img ./mountpoint (2048x512=1048576)
+
+but do not use this command to do the rest of 3 img2 img3 img4. cause they are minix old filesystem,your linux probably not supporting that file system ,how to easy to tell image information about it ? install disktype command line tool:
+sudo apt-get install disktype
+disktype minix_arm_sd.img
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ disktype minix_arm_sd.img 
+
+--- minix_arm_sd.img
+Regular file, size 2 GiB (2147483648 bytes)
+DOS/MBR partition map
+Partition 1: 10 MiB (10485760 bytes, 20480 sectors from 2048, bootable)
+  Type 0x0C (Win95 FAT32 (LBA))
+  FAT16 file system (hints score 5 of 5)
+    Volume size 9.906 MiB (10386944 bytes, 20287 clusters of 512 bytes)
+Partition 2: 64 MiB (67108864 bytes, 131072 sectors from 22528)
+  Type 0x81 (Minix / old Linux)
+Partition 3: 1.750 GiB (1879048192 bytes, 3670016 sectors from 153600)
+  Type 0x81 (Minix / old Linux)
+Partition 4: 128 MiB (134217728 bytes, 262144 sectors from 3823616)
+  Type 0x81 (Minix / old Linux)
+
+now your question is how do i make my ubuntu to support minix filesystem 
+check here :
+cat /proc/filesystems |grep minix
+if you do not see anything, do 
+sudo modprobe minix
+cat /proc/filesystems |grep minix
+sudo mount -o loop,offset=11534336 minix_arm_sd.img ./mountpoint1
+example1:
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ sudo mount -o loop,offset=11534336 minix_arm_sd.img ./mountpoint1
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ ls mountpoint1/
+bin  boot  dev  etc  home  lib  libexec  mnt  proc  root  sbin  service  sys  tmp  usr  var
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ sudo umount mountpoint1
+example2:
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ sudo mount -o loop,offset=78643200 minix_arm_sd.img ./mountpoint1
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ ls mountpoint1/
+adm  etc    include  libdata  log       man   pkg       run   service  spool  tests  var
+bin  games  lib      libexec  Makefile  mdec  preserve  sbin  share    src    tmp
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ sudo umount mountpoint1
+example3:
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ sudo mount -o loop,offset=1957691392 minix_arm_sd.img ./mountpoint1
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ ls mountpoint1/
+mzhang@mzhang-XPS-9320:~/home_work/tmp/minix3os_learning$ sudo umount mountpoint1
+
+
